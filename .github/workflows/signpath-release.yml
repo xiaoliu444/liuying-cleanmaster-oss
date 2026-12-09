@@ -1,0 +1,39 @@
+# SignPath Foundation 代码签名示例工作流（需先在 SignPath 完成 OSS 审批与项目配置）
+# 文档：https://signpath.org/  /  https://signpath.io/solutions/open-source-community
+name: signpath-release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "发布版本号，例如 8.2.17"
+        required: true
+
+jobs:
+  build-and-sign:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -File build/make-placeholders.ps1
+          powershell -ExecutionPolicy Bypass -File build/build.ps1
+      - name: Upload unsigned artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned
+          path: build/out/LiuyingCleanMaster.exe
+      # 审批通过后取消注释，并配置 secrets：
+      #   SIGNPATH_API_TOKEN / SIGNPATH_ORGANIZATION_ID / SIGNPATH_PROJECT_SLUG
+      #   SIGNPATH_SIGNING_POLICY_SLUG / SIGNPATH_ARTIFACT_CONFIGURATION_SLUG
+      # - name: Submit signing request to SignPath
+      #   uses: signpath/github-action-submit-signing-request@v1
+      #   with:
+      #     api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+      #     organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
+      #     project-slug: ${{ secrets.SIGNPATH_PROJECT_SLUG }}
+      #     signing-policy-slug: ${{ secrets.SIGNPATH_SIGNING_POLICY_SLUG }}
+      #     artifact-configuration-slug: ${{ secrets.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
+      #     wait-for-completion: true
+      #     output-artifact-directory: build/out
