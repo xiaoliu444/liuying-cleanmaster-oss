@@ -1,0 +1,8 @@
+build/out/
+build/assets/
+build/*.exe
+build/*.pdb
+*.user
+*.suo
+.vs/
+.idea/
