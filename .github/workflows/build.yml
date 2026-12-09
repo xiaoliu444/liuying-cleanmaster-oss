@@ -10,13 +10,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Show environment
-        run: |
-          where csc
-          csc /? | Select-Object -First 3
-        shell: pwsh
       - name: Build
-        shell: pwsh
+        shell: powershell
         run: |
           powershell -ExecutionPolicy Bypass -File build/make-placeholders.ps1
           powershell -ExecutionPolicy Bypass -File build/build.ps1
